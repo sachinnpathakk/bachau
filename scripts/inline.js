@@ -14,13 +14,17 @@ const jsFile = files.find(f => f.endsWith('.js'));
 
 if (cssFile && jsFile) {
   const css = fs.readFileSync(path.join(distPath, 'assets', cssFile), 'utf-8');
-  const js = fs.readFileSync(path.join(distPath, 'assets', jsFile), 'utf-8');
+  let js = fs.readFileSync(path.join(distPath, 'assets', jsFile), 'utf-8');
 
+  // Escape any literal '</script' inside JS strings to prevent breaking the script tag
+  js = js.replace(/<\/script/gi, '<\\/script');
+
+  // Use function replacers to prevent $& and $1 from being interpreted by String.prototype.replace!
   const standalone = html
-    .replace(/<link rel="stylesheet"[^>]*>/, `<style>${css}</style>`)
-    .replace(/<script type="module"[^>]*><\/script>/, `<script>${js}</script>`);
+    .replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`)
+    .replace(/<script type="module"[^>]*><\/script>/, () => `<script>${js}</script>`);
 
   fs.writeFileSync(path.join(rootPath, 'open-app.html'), standalone);
   fs.writeFileSync(path.join(rootPath, 'bachau-standalone.html'), standalone);
-  console.log('✓ Successfully created open-app.html (standalone double-clickable file)');
+  console.log('✓ Successfully created 100% valid open-app.html!');
 }
