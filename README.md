@@ -59,4 +59,4 @@ Builds the production bundle into `dist/` and updates the standalone `bachau.htm
 
 ## 📄 License
 
-MIT License. Built by [Sachin Pathak](https://github.com/pathaksachin).
+MIT License. Built by [Sachin Pathak](https://github.com/sachinnpathakk).
