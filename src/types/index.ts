@@ -1,0 +1,75 @@
+export interface ExpenseItem {
+  id: string;
+  name: string;
+  amount: number; // in Nepalese Rupees (NPR)
+  category: 'Food' | 'Travel' | 'College/Books' | 'Tech/Sub' | 'Health' | 'Misc';
+  timestamp: number;
+  dateStr: string; // YYYY-MM-DD (AD)
+  nepaliDateStr: string; // e.g. 2083-08-15
+}
+
+export interface TaskItem {
+  id: string;
+  text: string;
+  completed: boolean;
+  priority: 'p1' | 'p2' | 'p3';
+  createdAt: number;
+  completedAt?: number;
+}
+
+export interface Milestone {
+  id: string;
+  text: string;
+  period: 'week' | 'month';
+  completed: boolean;
+  deadline?: string;
+}
+
+export interface GeniusIdea {
+  id: string;
+  title: string;
+  body: string;
+  period: 'week' | 'month';
+  createdAt: number;
+  tags: string[];
+}
+
+export interface BlockItem {
+  id: string;
+  badHabit: string; // e.g. "Instagram Reels before 9 PM"
+  trigger: string;
+  replacementAction: string; // e.g. "Do 10 pushups / Review notes"
+  isActive: boolean;
+}
+
+export interface ProudMoment {
+  id: string;
+  dateStr: string;
+  nepaliDateStr: string;
+  text: string;
+  createdAt: number;
+}
+
+export interface TimeBlock {
+  id: string;
+  activity: string;
+  durationMinutes: number;
+  category: 'CSIT Study' | 'Frontend Dev' | 'Direct Response' | 'Exercise' | 'Deep Work';
+  timestamp: number;
+}
+
+export type ThemeType = 'serika' | 'carbon' | 'dracula' | 'nord' | 'matrix' | 'cyberpunk';
+
+export interface AppData {
+  dailyLimitNPR: number; // default 1000
+  expenses: ExpenseItem[];
+  tasks: TaskItem[];
+  milestones: Milestone[];
+  ideas: GeniusIdea[];
+  blocklist: BlockItem[];
+  proudMoments: ProudMoment[];
+  timeBlocks: TimeBlock[];
+  scratchpad: string;
+  theme: ThemeType;
+  soundEnabled: boolean;
+}
