@@ -3,8 +3,7 @@ import { ExpenseItem, AppData } from '../types';
 import { THEMES } from '../utils/themes';
 import { getDualDate } from '../utils/nepaliDate';
 import { sounds } from '../utils/audio';
-import { Plus, Tag, CornerDownLeft, Sparkles } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { Plus, CornerDownLeft, Sparkles } from 'lucide-react';
 
 interface ExpenseQuickBarProps {
   data: AppData;
@@ -18,8 +17,8 @@ export const ExpenseQuickBar: React.FC<ExpenseQuickBarProps> = ({ data, setData 
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const theme = THEMES[data.theme];
+  const isLight = !!theme.isLight;
 
-  // Global keyboard shortcut '/' to jump to quick expense bar
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
@@ -48,7 +47,6 @@ export const ExpenseQuickBar: React.FC<ExpenseQuickBarProps> = ({ data, setData 
       nepaliDateStr: today.bsDateStr
     };
 
-    // Check if adding this exceeds daily limit
     const todayTotal = data.expenses
       .filter(exp => exp.dateStr === today.adDateStr)
       .reduce((sum, exp) => sum + exp.amount, 0);
@@ -70,29 +68,26 @@ export const ExpenseQuickBar: React.FC<ExpenseQuickBarProps> = ({ data, setData 
   };
 
   return (
-    <div className={`w-full rounded-2xl ${theme.cardBgClass} border ${isFocused ? theme.accentBorder : theme.borderClass} p-4 sm:p-5 transition-all duration-200 shadow-xl relative overflow-hidden group`}>
-      {/* Background Zen Glow */}
-      <div className="absolute top-0 right-0 w-64 h-32 bg-amber-500/5 blur-3xl pointer-events-none rounded-full" />
-
+    <div className={`w-full rounded-2xl ${theme.cardBgClass} border ${isFocused ? 'border-[#ff6b35]' : theme.borderClass} p-4 sm:p-5 transition-all duration-200 shadow-md relative overflow-hidden group`}>
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-bold tracking-wider uppercase text-neutral-400 flex items-center gap-1.5">
-            <Sparkles className={`w-3.5 h-3.5 ${theme.accentText}`} />
+          <span className={`text-xs font-mono font-bold tracking-wider uppercase ${theme.secondaryText} flex items-center gap-1.5`}>
+            <Sparkles className="w-3.5 h-3.5 text-[#ff6b35]" />
             Quick Expense Logger
           </span>
-          <span className="text-[11px] font-mono text-neutral-500 bg-black/30 px-2 py-0.5 rounded border border-white/5">
-            Press <kbd className="text-amber-400 font-bold">/</kbd> anywhere to focus
+          <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${isLight ? 'bg-black/5 border-black/10 text-neutral-600' : 'bg-black/30 border-white/5 text-neutral-400'}`}>
+            Press <kbd className="text-[#ff6b35] font-bold">/</kbd> to focus
           </span>
         </div>
 
-        <div className="flex items-center gap-1 text-[11px] font-mono text-neutral-400">
+        <div className={`flex items-center gap-1 text-[11px] font-mono ${theme.secondaryText}`}>
           <span>Daily Cap:</span>
-          <span className="font-bold text-emerald-400">Rs {data.dailyLimitNPR} NPR</span>
+          <span className="font-bold text-emerald-500">Rs {data.dailyLimitNPR} NPR</span>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col md:flex-row items-stretch gap-2.5">
-        {/* Expense Name */}
+        {/* Title */}
         <div className="flex-1 relative">
           <input
             ref={inputRef}
@@ -105,7 +100,11 @@ export const ExpenseQuickBar: React.FC<ExpenseQuickBarProps> = ({ data, setData 
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             placeholder="Expense title (e.g. Buff Momo, Campus Bus, Photocopy)..."
-            className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 font-mono text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-400 transition-all"
+            className={`w-full border rounded-xl px-4 py-3 font-mono text-sm placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-[#ff6b35] transition-all ${
+              isLight 
+                ? 'bg-neutral-50 border-neutral-200 text-neutral-900' 
+                : 'bg-black/40 border-white/10 text-white'
+            }`}
           />
         </div>
 
@@ -125,7 +124,11 @@ export const ExpenseQuickBar: React.FC<ExpenseQuickBarProps> = ({ data, setData 
             onBlur={() => setIsFocused(false)}
             placeholder="0"
             min="1"
-            className="w-full bg-black/40 border border-white/10 rounded-xl pl-11 pr-3 py-3 font-mono text-sm font-semibold text-amber-300 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-400 transition-all"
+            className={`w-full border rounded-xl pl-11 pr-3 py-3 font-mono text-sm font-semibold placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-[#ff6b35] transition-all ${
+              isLight 
+                ? 'bg-neutral-50 border-neutral-200 text-[#e75b25]' 
+                : 'bg-black/40 border-white/10 text-[#ff9a6e]'
+            }`}
           />
         </div>
 
@@ -137,7 +140,11 @@ export const ExpenseQuickBar: React.FC<ExpenseQuickBarProps> = ({ data, setData 
               setCategory(e.target.value as ExpenseItem['category']);
               if (data.soundEnabled) sounds.playKeyClick();
             }}
-            className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-3 font-mono text-xs text-neutral-200 focus:outline-none focus:ring-1 focus:ring-amber-400 transition-all cursor-pointer"
+            className={`w-full border rounded-xl px-3 py-3 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-[#ff6b35] transition-all cursor-pointer ${
+              isLight 
+                ? 'bg-neutral-50 border-neutral-200 text-neutral-800' 
+                : 'bg-black/40 border-white/10 text-neutral-200'
+            }`}
           >
             <option value="Food">🍜 Food</option>
             <option value="Travel">🚌 Travel</option>
@@ -148,14 +155,14 @@ export const ExpenseQuickBar: React.FC<ExpenseQuickBarProps> = ({ data, setData 
           </select>
         </div>
 
-        {/* Submit Button */}
+        {/* Submit */}
         <button
           type="submit"
-          className={`${theme.accentBg} text-black font-mono font-bold text-xs px-5 py-3 rounded-xl hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/10 cursor-pointer`}
+          className="bg-[#ff6b35] text-white font-mono font-bold text-xs px-6 py-3 rounded-xl hover:bg-[#e75b25] active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-md shadow-[#ff6b35]/20 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Log</span>
-          <CornerDownLeft className="w-3.5 h-3.5 opacity-70" />
+          <CornerDownLeft className="w-3.5 h-3.5 opacity-80" />
         </button>
       </form>
     </div>

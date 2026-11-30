@@ -19,7 +19,9 @@ import { WeeklyScorecard } from './components/WeeklyScorecard';
 
 export function App() {
   const [data, setData] = useState<AppData>(() => loadData());
-  const theme = THEMES[data.theme] || THEMES.serika;
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'ledger' | 'focus' | 'vault'>('dashboard');
+  const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
+  const isLight = !!theme.isLight;
 
   // Real-time automatic persistence
   useEffect(() => {
@@ -27,64 +29,91 @@ export function App() {
   }, [data]);
 
   return (
-    <div className={`min-h-screen ${theme.bgClass} text-neutral-100 font-sans transition-colors duration-200 selection:bg-amber-400/20 pb-16`}>
+    <div className={`min-h-screen ${theme.bgClass} ${theme.primaryText} font-sans transition-colors duration-200 selection:bg-[#ff6b35]/25 pb-16`}>
       {/* 1. Top Navigation & Dual Date Engine */}
-      <Header data={data} setData={setData} />
+      <Header 
+        data={data} 
+        setData={setData} 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+      />
 
       {/* Main Workspace Container */}
       <main className="max-w-7xl mx-auto px-4 lg:px-8 pt-6 space-y-6">
-        
-        {/* 2. Zen Quick Expense Logger Bar (Monkeytype Hotkey '/') */}
-        <ExpenseQuickBar data={data} setData={setData} />
 
-        {/* 3. Daily Burn Gauge, Spending Velocity, & Savings Vault */}
-        <BudgetBurnGauge data={data} setData={setData} />
+        {/* Tab 1: Primary Command Dashboard */}
+        {activeTab === 'dashboard' && (
+          <>
+            {/* Quick Expense Bar */}
+            <ExpenseQuickBar data={data} setData={setData} />
 
-        {/* 4. 7-Day Expense Analytics & Category Breakdown Chart */}
-        <ExpenseAnalytics data={data} />
+            {/* Daily Burn Gauge + Spending Velocity + Savings Vault */}
+            <BudgetBurnGauge data={data} setData={setData} />
 
-        {/* 5. Interactive Expense Ledger */}
-        <ExpenseLedger data={data} setData={setData} />
+            {/* Exact Monkeytype 12-Month Heatmap Calendar (Matching uploaded image) */}
+            <ActivityCalendar data={data} />
 
-        {/* 6. Execution Grid: To-Do Checklist + Focus Stopwatch */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <TaskChecklist data={data} setData={setData} />
-          <FocusTimeTracker data={data} setData={setData} />
-        </div>
+            {/* Recent Transactions & Weekly Scorecard */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <ExpenseLedger data={data} setData={setData} />
+              </div>
+              <div className="space-y-6">
+                <WeeklyScorecard data={data} />
+                <ProudMomentsSection data={data} setData={setData} />
+              </div>
+            </div>
+          </>
+        )}
 
-        {/* 7. Targets & Anti-Distraction Guardrails */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <MilestonesSection data={data} setData={setData} />
-          <BlocklistSection data={data} setData={setData} />
-        </div>
+        {/* Tab 2: Detailed Ledger & Analytics */}
+        {activeTab === 'ledger' && (
+          <>
+            <ExpenseQuickBar data={data} setData={setData} />
+            <ExpenseAnalytics data={data} />
+            <ExpenseLedger data={data} setData={setData} />
+          </>
+        )}
 
-        {/* 8. Genius Ideas Vault & Daily Victory Reflections */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <GeniusVault data={data} setData={setData} />
-          <ProudMomentsSection data={data} setData={setData} />
-        </div>
+        {/* Tab 3: Execution, Focus & Goals */}
+        {activeTab === 'focus' && (
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <TaskChecklist data={data} setData={setData} />
+              <FocusTimeTracker data={data} setData={setData} />
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <MilestonesSection data={data} setData={setData} />
+              <BlocklistSection data={data} setData={setData} />
+            </div>
+          </>
+        )}
 
-        {/* 9. Calendar Heatmap & Scratchpad Journal */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <ActivityCalendar data={data} />
-          <Scratchpad data={data} setData={setData} />
-        </div>
+        {/* Tab 4: The Genius Vault & Reflections */}
+        {activeTab === 'vault' && (
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <GeniusVault data={data} setData={setData} />
+              <ProudMomentsSection data={data} setData={setData} />
+            </div>
+            <Scratchpad data={data} setData={setData} />
+          </>
+        )}
 
-        {/* 10. Weekly Retrospective & Discipline Scorecard */}
-        <WeeklyScorecard data={data} />
       </main>
 
       {/* Footer */}
-      <footer className="max-w-7xl mx-auto px-4 lg:px-8 mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-neutral-500 gap-2">
-        <div>
-          <span>eBU • kharchapani</span> — Built for ruthless focus, financial clarity & daily momentum.
+      <footer className={`max-w-7xl mx-auto px-4 lg:px-8 mt-12 pt-6 border-t ${isLight ? 'border-neutral-200' : 'border-white/5'} flex flex-col sm:flex-row items-center justify-between text-xs font-mono ${theme.secondaryText} gap-2`}>
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#ff6b35]" />
+          <span>Kharcha Pani eBU</span> — Built with official Kharchapani & Monkeytype aesthetics.
         </div>
         <div className="flex items-center gap-3 text-[11px]">
-          <span>Dual BS/AD Calendar</span>
+          <span>Nepal Standard Time (BS/AD)</span>
           <span>•</span>
-          <span>IndexedDB Local-First</span>
+          <span>Rs. 1,000 Cap Meter</span>
           <span>•</span>
-          <span>Nepal Standard Rs 1,000 Cap</span>
+          <span>100% Local-First Data Sovereignty</span>
         </div>
       </footer>
     </div>

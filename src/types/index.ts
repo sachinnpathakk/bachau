@@ -36,9 +36,9 @@ export interface GeniusIdea {
 
 export interface BlockItem {
   id: string;
-  badHabit: string; // e.g. "Instagram Reels before 9 PM"
+  badHabit: string;
   trigger: string;
-  replacementAction: string; // e.g. "Do 10 pushups / Review notes"
+  replacementAction: string;
   isActive: boolean;
 }
 
@@ -58,7 +58,7 @@ export interface TimeBlock {
   timestamp: number;
 }
 
-export type ThemeType = 'serika' | 'carbon' | 'dracula' | 'nord' | 'matrix' | 'cyberpunk';
+export type ThemeType = 'kharcha-forest' | 'kharcha-paper' | 'monkey-serika' | 'monkey-cream' | 'carbon' | 'dracula';
 
 export interface AppData {
   dailyLimitNPR: number; // default 1000

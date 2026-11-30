@@ -158,7 +158,7 @@ export const getInitialData = (): AppData => {
     proudMoments: sampleProudMoments,
     timeBlocks: sampleTimeBlocks,
     scratchpad: `# kharchapani / eBU Notes\n\n- Daily budget strictly locked at Rs 1,000 NPR.\n- Track every cup of tea and bus ticket.\n- Build like an elite designer, ship like a pro.`,
-    theme: 'serika',
+    theme: 'kharcha-forest',
     soundEnabled: true
   };
 };
