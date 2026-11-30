@@ -1,13 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { AppData } from '../types';
 import { THEMES } from '../utils/themes';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, CalendarPlus } from 'lucide-react';
 
 interface ActivityCalendarProps {
   data: AppData;
+  onSelectDate?: (dateStr: string) => void;
 }
 
-export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
+export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data, onSelectDate }) => {
   const [range, setRange] = useState<'12m' | '6m' | '3m'>('12m');
   const [showRangeMenu, setShowRangeMenu] = useState(false);
   const [hoveredCell, setHoveredCell] = useState<{ dateStr: string; count: number; spend: number } | null>(null);
@@ -36,7 +37,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
 
     const generatedWeeks: Array<Array<{
       dateStr: string;
-      level: number; // 0: blank, 1: low (<350), 2: mid (350-700), 3: high (701-1000), 4: over (>1000 dark)
+      level: number;
       count: number;
       spend: number;
       monthName: string;
@@ -66,12 +67,6 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
         const count = expData?.count || 0;
         const spend = expData?.spend || 0;
 
-        // Strict Real-Data Threshold Logic:
-        // Level 0: Rs 0 spend (Blank)
-        // Level 1: Rs 1 - 350
-        // Level 2: Rs 351 - 700
-        // Level 3: Rs 701 - 1000 (Within budget limit)
-        // Level 4: > Rs 1000 (DARK color alert for exceeding budget limit)
         let level = 0;
         if (spend > 0) {
           if (spend > data.dailyLimitNPR) {
@@ -112,23 +107,21 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
     const todayRing = isToday ? 'ring-1 ring-amber-400' : '';
 
     if (isLight) {
-      // Paper / Light theme colors
       switch (level) {
-        case 0: return `bg-black/[0.04] border border-black/5 hover:border-black/20 ${todayRing}`; // Blank
-        case 1: return `bg-[#ff6b35]/30 border border-[#ff6b35]/20 ${todayRing}`; // < 350
-        case 2: return `bg-[#ff6b35]/60 border border-[#ff6b35]/30 ${todayRing}`; // 350 - 700
-        case 3: return `bg-[#ff6b35] border border-[#e75b25] ${todayRing}`; // 700 - 1000
-        case 4: return `bg-[#3b0b08] border border-[#6b140e] ${todayRing}`; // > 1000 (DARK alert color)
+        case 0: return `bg-black/[0.04] border border-black/5 hover:border-black/30 hover:scale-110 ${todayRing}`;
+        case 1: return `bg-[#ff6b35]/30 border border-[#ff6b35]/20 hover:scale-110 ${todayRing}`;
+        case 2: return `bg-[#ff6b35]/60 border border-[#ff6b35]/30 hover:scale-110 ${todayRing}`;
+        case 3: return `bg-[#ff6b35] border border-[#e75b25] hover:scale-110 ${todayRing}`;
+        case 4: return `bg-[#3b0b08] border border-[#6b140e] hover:scale-110 ${todayRing}`;
         default: return `bg-black/[0.04] ${todayRing}`;
       }
     } else {
-      // Dark / Forest / Charcoal theme colors
       switch (level) {
-        case 0: return `bg-white/[0.04] border border-white/[0.03] hover:border-white/20 ${todayRing}`; // Blank
-        case 1: return `bg-[#ff6b35]/25 border border-[#ff6b35]/20 ${todayRing}`; // < 350
-        case 2: return `bg-[#ff6b35]/55 border border-[#ff6b35]/40 ${todayRing}`; // 350 - 700
-        case 3: return `bg-[#ff6b35] border border-[#ff6b35] shadow-xs shadow-[#ff6b35]/40 ${todayRing}`; // 700 - 1000
-        case 4: return `bg-[#4d0c07] border border-rose-600/70 shadow-sm ${todayRing}`; // > 1000 (DARK red/black alert)
+        case 0: return `bg-white/[0.04] border border-white/[0.03] hover:border-white/30 hover:scale-110 ${todayRing}`;
+        case 1: return `bg-[#ff6b35]/25 border border-[#ff6b35]/20 hover:scale-110 ${todayRing}`;
+        case 2: return `bg-[#ff6b35]/55 border border-[#ff6b35]/40 hover:scale-110 ${todayRing}`;
+        case 3: return `bg-[#ff6b35] border border-[#ff6b35] shadow-xs shadow-[#ff6b35]/40 hover:scale-110 ${todayRing}`;
+        case 4: return `bg-[#4d0c07] border border-rose-600/70 shadow-sm hover:scale-110 ${todayRing}`;
         default: return `bg-white/[0.04] ${todayRing}`;
       }
     }
@@ -218,6 +211,10 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
                       key={dIdx}
                       onMouseEnter={() => setHoveredCell(day)}
                       onMouseLeave={() => setHoveredCell(null)}
+                      onClick={() => {
+                        if (onSelectDate) onSelectDate(day.dateStr);
+                      }}
+                      title={`Click to log/edit expense for ${day.dateStr}`}
                       className={`w-[12px] h-[12px] rounded-[2.5px] transition-all cursor-pointer ${getCellBg(day.level, day.isToday)}`}
                     />
                   ))}
@@ -237,21 +234,26 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
         </div>
       </div>
 
-      {/* Hover info tooltip bar */}
+      {/* Hover info tooltip bar & Click hint */}
       <div className="h-6 flex items-center justify-between mt-3 pt-3 border-t border-black/5 font-mono text-xs">
         {hoveredCell ? (
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-[#ff6b35]">{hoveredCell.dateStr}</span>
-            <span className={theme.secondaryText}>•</span>
-            <span className={theme.primaryText}>
-              {hoveredCell.spend > 0 
-                ? `Rs. ${hoveredCell.spend.toLocaleString()} spent (${hoveredCell.count} items) ${hoveredCell.spend > data.dailyLimitNPR ? '— ⚠️ OVER RS 1,000 CAP' : '— ✅ Within Limit'}` 
-                : 'No expenses recorded (Blank)'}
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-[#ff6b35]">{hoveredCell.dateStr}</span>
+              <span className={theme.secondaryText}>•</span>
+              <span className={theme.primaryText}>
+                {hoveredCell.spend > 0 
+                  ? `Rs. ${hoveredCell.spend.toLocaleString()} spent (${hoveredCell.count} items) ${hoveredCell.spend > data.dailyLimitNPR ? '— ⚠️ OVER RS 1,000 CAP' : '— ✅ Within Limit'}` 
+                  : 'No expenses recorded (Blank)'}
+              </span>
+            </div>
+            <span className="text-[10px] text-[#ff6b35] font-semibold flex items-center gap-1">
+              <CalendarPlus className="w-3 h-3" /> Click to log for this day
             </span>
           </div>
         ) : (
           <div className={`text-[10px] text-center w-full font-mono tracking-wide ${theme.secondaryText} opacity-70`}>
-            Activity tracker records from this date forward • Days without expenses remain blank
+            Tip: Click any square on the heatmap to log or backfill an expense for that past day
           </div>
         )}
       </div>

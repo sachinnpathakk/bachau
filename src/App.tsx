@@ -20,6 +20,7 @@ import { WeeklyScorecard } from './components/WeeklyScorecard';
 export function App() {
   const [data, setData] = useState<AppData>(() => loadData());
   const [activeTab, setActiveTab] = useState<'dashboard' | 'ledger' | 'focus' | 'vault'>('dashboard');
+  const [selectedPastDate, setSelectedPastDate] = useState<string | undefined>(undefined);
   const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
   const isLight = !!theme.isLight;
 
@@ -43,14 +44,24 @@ export function App() {
         {/* 1. Dashboard Tab: Focus on Daily Budget, Burn Rate, and 12-Month Heatmap */}
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
-            {/* Quick Expense Bar */}
-            <ExpenseQuickBar data={data} setData={setData} />
+            {/* Quick Expense Bar with Past Days & Dual Nepali/English Date Converter */}
+            <ExpenseQuickBar 
+              data={data} 
+              setData={setData} 
+              selectedPastDate={selectedPastDate} 
+            />
 
             {/* Daily Burn Gauge & Velocity Cards */}
             <BudgetBurnGauge data={data} setData={setData} />
 
-            {/* Exact Monkeytype 12-Month Activity Heatmap */}
-            <ActivityCalendar data={data} />
+            {/* Exact Monkeytype 12-Month Activity Heatmap (Clickable days to log past expenses) */}
+            <ActivityCalendar 
+              data={data} 
+              onSelectDate={(dateStr) => {
+                setSelectedPastDate(dateStr);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }} 
+            />
 
             {/* Recent Expenses List */}
             <ExpenseLedger data={data} setData={setData} />
@@ -60,7 +71,11 @@ export function App() {
         {/* 2. Ledger Tab: Analytics & Complete Transaction Logs */}
         {activeTab === 'ledger' && (
           <div className="space-y-6">
-            <ExpenseQuickBar data={data} setData={setData} />
+            <ExpenseQuickBar 
+              data={data} 
+              setData={setData} 
+              selectedPastDate={selectedPastDate} 
+            />
             <ExpenseAnalytics data={data} />
             <ExpenseLedger data={data} setData={setData} />
           </div>
@@ -97,7 +112,7 @@ export function App() {
       {/* Subtle Footer */}
       <footer className={`max-w-6xl mx-auto px-4 lg:px-6 mt-12 pt-4 border-t ${isLight ? 'border-neutral-200' : 'border-white/5'} flex items-center justify-between text-xs font-mono ${theme.secondaryText}`}>
         <span>kharchapani • eBU</span>
-        <span>Rs. 1,000 Cap • Dual BS/AD • Local-First</span>
+        <span>Rs. 1,000 Cap • Dual BS/AD Auto-Convert • Past Days Logging Enabled</span>
       </footer>
     </div>
   );
