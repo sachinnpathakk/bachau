@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AppData } from '../types';
-import { THEMES } from '../utils/themes';
+import { THEMES, getSafeTheme } from '../utils/themes';
 import { getDualDate } from '../utils/nepaliDate';
 import { sounds } from '../utils/audio';
 import { 
@@ -28,7 +28,7 @@ export const BudgetBurnGauge: React.FC<BudgetBurnGaugeProps> = ({ data, setData 
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [goalInput, setGoalInput] = useState(data.monthlySavingsGoalNPR ? data.monthlySavingsGoalNPR.toString() : '45000');
 
-  const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
+  const theme = getSafeTheme(data.theme);
   const isLight = !!theme.isLight;
   const today = getDualDate();
 

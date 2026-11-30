@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AppData } from './types';
 import { loadData, saveData } from './utils/storage';
-import { THEMES } from './utils/themes';
+import { THEMES, getSafeTheme } from './utils/themes';
 import { Header } from './components/Header';
 import { ExpenseQuickBar } from './components/ExpenseQuickBar';
 import { BudgetBurnGauge } from './components/BudgetBurnGauge';
@@ -21,7 +21,7 @@ export function App() {
   const [data, setData] = useState<AppData>(() => loadData());
   const [activeTab, setActiveTab] = useState<'dashboard' | 'ledger' | 'focus' | 'vault'>('dashboard');
   const [selectedPastDate, setSelectedPastDate] = useState<string | undefined>(undefined);
-  const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
+  const theme = getSafeTheme(data.theme);
   const isLight = !!theme.isLight;
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ExpenseItem, AppData } from '../types';
-import { THEMES } from '../utils/themes';
+import { THEMES, getSafeTheme } from '../utils/themes';
 import { getDualDate, convertBsToAd, NEPALI_MONTHS, NEPALI_YEARS } from '../utils/nepaliDate';
 import { sounds } from '../utils/audio';
 import { Plus, CornerDownLeft, Sparkles, Calendar, Globe } from 'lucide-react';
@@ -31,7 +31,7 @@ export const ExpenseQuickBar: React.FC<ExpenseQuickBarProps> = ({ data, setData,
   const [bsDay, setBsDay] = useState(15);
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
+  const theme = getSafeTheme(data.theme);
   const isLight = !!theme.isLight;
 
   // Sync when prop changes

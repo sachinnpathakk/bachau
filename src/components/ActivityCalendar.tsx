@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { AppData } from '../types';
-import { THEMES } from '../utils/themes';
+import { THEMES, getSafeTheme } from '../utils/themes';
 import { ChevronDown, CalendarPlus } from 'lucide-react';
 
 interface ActivityCalendarProps {
@@ -12,7 +12,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data, onSele
   const [range, setRange] = useState<'12m' | '6m' | '3m'>('12m');
   const [showRangeMenu, setShowRangeMenu] = useState(false);
   const [hoveredCell, setHoveredCell] = useState<{ dateStr: string; count: number; spend: number } | null>(null);
-  const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
+  const theme = getSafeTheme(data.theme);
   const isLight = !!theme.isLight;
 
   // Build 52 weeks (364 days) leading up to today with ONLY REAL DATA

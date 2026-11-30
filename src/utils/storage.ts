@@ -160,7 +160,7 @@ export const getInitialData = (): AppData => {
     proudMoments: sampleProudMoments,
     timeBlocks: sampleTimeBlocks,
     scratchpad: `# bachau / eBU Notes\n\n- Daily budget strictly locked at Rs 1,000 NPR.\n- Track every cup of tea and bus ticket.\n- Build like an elite designer, ship like a pro.`,
-    theme: 'bachau-forest',
+    theme: 'dusk-sunset',
     soundEnabled: true
   };
 };
@@ -181,15 +181,6 @@ export const loadData = (): AppData => {
 
     const parsed = JSON.parse(raw);
 
-    // Safely merge with initial so no field is ever undefined or crashes React
-    let theme = parsed.theme;
-    if (theme === 'serika') theme = 'monkey-serika';
-    if (theme === 'kharcha-forest') theme = 'bachau-forest';
-    if (theme === 'kharcha-paper') theme = 'bachau-paper';
-    if (!['bachau-forest', 'bachau-paper', 'kharcha-forest', 'kharcha-paper', 'monkey-cream', 'monkey-serika', 'carbon', 'dracula'].includes(theme)) {
-      theme = 'bachau-forest';
-    }
-
     const merged: AppData = {
       dailyLimitNPR: typeof parsed.dailyLimitNPR === 'number' ? parsed.dailyLimitNPR : initial.dailyLimitNPR,
       monthlySavingsGoalNPR: typeof parsed.monthlySavingsGoalNPR === 'number' ? parsed.monthlySavingsGoalNPR : 45000,
@@ -201,7 +192,7 @@ export const loadData = (): AppData => {
       proudMoments: Array.isArray(parsed.proudMoments) ? parsed.proudMoments : initial.proudMoments,
       timeBlocks: Array.isArray(parsed.timeBlocks) ? parsed.timeBlocks : initial.timeBlocks,
       scratchpad: typeof parsed.scratchpad === 'string' ? parsed.scratchpad : initial.scratchpad,
-      theme: theme || 'bachau-forest',
+      theme: parsed.theme || 'dusk-sunset',
       soundEnabled: parsed.soundEnabled ?? true
     };
 

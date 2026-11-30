@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ThemeType, AppData } from '../types';
-import { THEMES } from '../utils/themes';
+import { THEMES, THEMES_LIST, getSafeTheme } from '../utils/themes';
 import { getDualDate } from '../utils/nepaliDate';
 import { sounds } from '../utils/audio';
 import { exportDataJSON } from '../utils/storage';
@@ -28,7 +28,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ data, setData, activeTab, setActiveTab }) => {
   const [timeStr, setTimeStr] = useState<string>('');
   const [showThemeMenu, setShowThemeMenu] = useState(false);
-  const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
+  const theme = getSafeTheme(data.theme);
   const dualDate = getDualDate();
   const isLight = !!theme.isLight;
 
@@ -171,24 +171,47 @@ export const Header: React.FC<HeaderProps> = ({ data, setData, activeTab, setAct
             </button>
 
             {showThemeMenu && (
-              <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-neutral-900 border border-neutral-700 shadow-2xl p-1.5 z-50">
-                <div className="text-[10px] text-neutral-400 px-2 py-1 uppercase tracking-wider font-semibold border-b border-neutral-800 mb-1">
-                  theme
+              <div className="absolute right-0 mt-1.5 w-64 rounded-xl bg-neutral-900 border border-neutral-700 shadow-2xl p-1.5 z-50 max-h-80 overflow-y-auto">
+                <div className="text-[10px] text-neutral-400 px-2 py-1 uppercase tracking-wider font-semibold border-b border-neutral-800 mb-1 flex items-center justify-between">
+                  <span>Color Themes ({THEMES_LIST.length})</span>
+                  <span className="text-[9px] text-neutral-500 font-mono">No Repeats</span>
                 </div>
-                {Object.values(THEMES).map((th) => (
-                  <button
-                    key={th.id}
-                    onClick={() => selectTheme(th.id)}
-                    className={`w-full text-left px-2 py-1.5 rounded-md text-xs font-mono flex items-center justify-between transition-colors ${
-                      data.theme === th.id ? 'bg-[#ff6b35] text-white font-semibold' : 'text-neutral-300 hover:bg-neutral-800'
-                    }`}
-                  >
-                    <span className="truncate">{th.name.split('(')[0].trim()}</span>
-                    <span className="w-2 h-2 rounded-full border border-white/20" style={{ 
-                      backgroundColor: th.id.includes('forest') ? '#1f3e35' : th.id.includes('paper') ? '#ff6b35' : th.id === 'monkey-cream' ? '#d1cebf' : th.id === 'monkey-serika' ? '#e2b714' : th.id === 'carbon' ? '#f66e0d' : '#bd93f9' 
-                    }} />
-                  </button>
-                ))}
+                {THEMES_LIST.map((th) => {
+                  const isSelected = data.theme === th.id;
+                  return (
+                    <button
+                      key={th.id}
+                      onClick={() => selectTheme(th.id)}
+                      className={`w-full text-left px-2 py-1.5 rounded-lg text-xs font-mono flex items-center justify-between transition-colors my-0.5 cursor-pointer ${
+                        isSelected 
+                          ? 'bg-[#1e293b] border border-amber-400/40 text-white font-semibold' 
+                          : 'text-neutral-300 hover:bg-neutral-800 border border-transparent'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 truncate pr-2">
+                        <span className="text-[10px] text-neutral-500 font-bold">{th.num}</span>
+                        <span className="truncate">{th.name}</span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span 
+                          className="w-2.5 h-2.5 rounded-full border border-white/20 shadow-xs" 
+                          style={{ backgroundColor: th.colors.bg }} 
+                          title={`Background: ${th.colors.bg}`}
+                        />
+                        <span 
+                          className="w-2.5 h-2.5 rounded-full border border-white/20 shadow-xs" 
+                          style={{ backgroundColor: th.colors.card }} 
+                          title={`Card: ${th.colors.card}`}
+                        />
+                        <span 
+                          className="w-2.5 h-2.5 rounded-full border border-white/20 shadow-xs" 
+                          style={{ backgroundColor: th.colors.accent }} 
+                          title={`Accent: ${th.colors.accent}`}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

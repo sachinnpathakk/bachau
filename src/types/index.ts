@@ -58,7 +58,24 @@ export interface TimeBlock {
   timestamp: number;
 }
 
-export type ThemeType = 'bachau-forest' | 'bachau-paper' | 'kharcha-forest' | 'kharcha-paper' | 'monkey-serika' | 'monkey-cream' | 'carbon' | 'dracula';
+export type ThemeType =
+  | 'dusk-sunset'
+  | 'oxford-cyan'
+  | 'chalk-acid'
+  | 'midnight-gold'
+  | 'ivory-neon'
+  | 'teal-coral'
+  | 'burgundy-amber'
+  | 'sapphire-pink'
+  | 'indigo-moss-pink'
+  | 'bottle-vermilion'
+  | 'terracotta-cobalt'
+  | 'indigo-celadon-gold'
+  | 'bachau-forest'
+  | 'bachau-paper'
+  | 'monkey-serika'
+  | 'carbon'
+  | string;
 
 export interface AppData {
   dailyLimitNPR: number; // default 1000
