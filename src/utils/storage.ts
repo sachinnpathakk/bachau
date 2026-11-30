@@ -1,7 +1,8 @@
 import { AppData, ExpenseItem, TaskItem, Milestone, GeniusIdea, BlockItem, ProudMoment, TimeBlock } from '../types';
 import { getDualDate } from './nepaliDate';
 
-const STORAGE_KEY = 'ebu_kharchapani_data_v1';
+const STORAGE_KEY = 'ebu_bachau_data_v1';
+const LEGACY_STORAGE_KEY = 'ebu_kharchapani_data_v1';
 
 export const getInitialData = (): AppData => {
   const today = getDualDate();
@@ -71,7 +72,7 @@ export const getInitialData = (): AppData => {
     },
     {
       id: 'mile-2',
-      text: 'Ship and launch eBU kharchapani live on production',
+      text: 'Ship and launch bachau live on production',
       period: 'week',
       completed: true,
       deadline: 'This Sunday'
@@ -158,8 +159,8 @@ export const getInitialData = (): AppData => {
     blocklist: sampleBlocklist,
     proudMoments: sampleProudMoments,
     timeBlocks: sampleTimeBlocks,
-    scratchpad: `# kharchapani / eBU Notes\n\n- Daily budget strictly locked at Rs 1,000 NPR.\n- Track every cup of tea and bus ticket.\n- Build like an elite designer, ship like a pro.`,
-    theme: 'kharcha-forest',
+    scratchpad: `# bachau / eBU Notes\n\n- Daily budget strictly locked at Rs 1,000 NPR.\n- Track every cup of tea and bus ticket.\n- Build like an elite designer, ship like a pro.`,
+    theme: 'bachau-forest',
     soundEnabled: true
   };
 };
@@ -167,7 +168,10 @@ export const getInitialData = (): AppData => {
 export const loadData = (): AppData => {
   if (typeof window === 'undefined') return getInitialData();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    }
     if (!raw) {
       const initial = getInitialData();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
@@ -175,8 +179,10 @@ export const loadData = (): AppData => {
     }
     const parsed = JSON.parse(raw);
     if (parsed.theme === 'serika') parsed.theme = 'monkey-serika';
-    if (!['kharcha-forest', 'kharcha-paper', 'monkey-cream', 'monkey-serika', 'carbon', 'dracula'].includes(parsed.theme)) {
-      parsed.theme = 'kharcha-forest';
+    if (parsed.theme === 'kharcha-forest') parsed.theme = 'bachau-forest';
+    if (parsed.theme === 'kharcha-paper') parsed.theme = 'bachau-paper';
+    if (!['bachau-forest', 'bachau-paper', 'kharcha-forest', 'kharcha-paper', 'monkey-cream', 'monkey-serika', 'carbon', 'dracula'].includes(parsed.theme)) {
+      parsed.theme = 'bachau-forest';
     }
     parsed.monthlySavingsGoalNPR = parsed.monthlySavingsGoalNPR || 45000;
     return parsed;
@@ -200,7 +206,7 @@ export const exportDataJSON = (data: AppData) => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `kharchapani-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `bachau-backup-${new Date().toISOString().split('T')[0]}.json`;
   a.click();
   URL.revokeObjectURL(url);
 };
@@ -214,7 +220,7 @@ export const exportExpensesCSV = (expenses: ExpenseItem[]) => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `kharchapani-expenses-${new Date().toISOString().split('T')[0]}.csv`;
+  a.download = `bachau-expenses-${new Date().toISOString().split('T')[0]}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 };

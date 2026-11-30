@@ -111,7 +111,7 @@ export function App() {
 
       {/* Subtle Footer */}
       <footer className={`max-w-6xl mx-auto px-4 lg:px-6 mt-12 pt-4 border-t ${isLight ? 'border-neutral-200' : 'border-white/5'} flex items-center justify-between text-xs font-mono ${theme.secondaryText}`}>
-        <span>kharchapani • eBU</span>
+        <span>bachau (बचाउ) • eBU</span>
         <span>Rs. 1,000 Cap • Dual BS/AD Auto-Convert • Past Days Logging Enabled</span>
       </footer>
     </div>

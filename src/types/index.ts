@@ -58,7 +58,7 @@ export interface TimeBlock {
   timestamp: number;
 }
 
-export type ThemeType = 'kharcha-forest' | 'kharcha-paper' | 'monkey-serika' | 'monkey-cream' | 'carbon' | 'dracula';
+export type ThemeType = 'bachau-forest' | 'bachau-paper' | 'kharcha-forest' | 'kharcha-paper' | 'monkey-serika' | 'monkey-cream' | 'carbon' | 'dracula';
 
 export interface AppData {
   dailyLimitNPR: number; // default 1000

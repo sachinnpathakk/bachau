@@ -72,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({ data, setData, activeTab, setAct
               ₹
             </div>
             <span className={`font-mono font-bold text-sm tracking-tight ${theme.primaryText}`}>
-              kharchapani
+              bachau
             </span>
           </div>
 

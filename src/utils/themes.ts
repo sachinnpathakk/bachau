@@ -14,10 +14,10 @@ export interface ThemeConfig {
   isLight?: boolean;
 }
 
-export const THEMES: Record<ThemeType, ThemeConfig> = {
-  'kharcha-forest': {
-    id: 'kharcha-forest',
-    name: 'Kharcha Forest (Official)',
+export const THEMES: Record<string, ThemeConfig> = {
+  'bachau-forest': {
+    id: 'bachau-forest',
+    name: 'Bachau Forest (Default)',
     bgClass: 'bg-[#101b16]',
     cardBgClass: 'bg-[#182821]',
     borderClass: 'border-[#243c31]',
@@ -27,9 +27,9 @@ export const THEMES: Record<ThemeType, ThemeConfig> = {
     primaryText: 'text-[#f2f4f2]',
     secondaryText: 'text-[#859b91]'
   },
-  'kharcha-paper': {
-    id: 'kharcha-paper',
-    name: 'Kharcha Editorial Paper',
+  'bachau-paper': {
+    id: 'bachau-paper',
+    name: 'Bachau Editorial Paper',
     bgClass: 'bg-[#f7f7f5]',
     cardBgClass: 'bg-[#ffffff]',
     borderClass: 'border-[#e8e8e5]',
@@ -42,7 +42,7 @@ export const THEMES: Record<ThemeType, ThemeConfig> = {
   },
   'monkey-cream': {
     id: 'monkey-cream',
-    name: 'Monkeytype Paper (Screenshot)',
+    name: 'Monkeytype Paper',
     bgClass: 'bg-[#d1cebf]',
     cardBgClass: 'bg-[#dedbd0]',
     borderClass: 'border-[#bcb9ab]',
@@ -91,11 +91,15 @@ export const THEMES: Record<ThemeType, ThemeConfig> = {
   }
 };
 
-// Aliases and safe fallback to prevent any undefined crashes
-(THEMES as unknown as Record<string, ThemeConfig>)['serika'] = THEMES['monkey-serika'];
+// Aliases for backwards compatibility
+THEMES['kharcha-forest'] = THEMES['bachau-forest'];
+THEMES['kharcha-paper'] = THEMES['bachau-paper'];
+THEMES['serika'] = THEMES['monkey-serika'];
 
 export const getSafeTheme = (themeId?: string): ThemeConfig => {
-  if (!themeId) return THEMES['kharcha-forest'];
+  if (!themeId) return THEMES['bachau-forest'];
+  if (themeId === 'kharcha-forest') return THEMES['bachau-forest'];
+  if (themeId === 'kharcha-paper') return THEMES['bachau-paper'];
   if (themeId === 'serika') return THEMES['monkey-serika'];
-  return (THEMES as unknown as Record<string, ThemeConfig>)[themeId] || THEMES['kharcha-forest'];
+  return THEMES[themeId] || THEMES['bachau-forest'];
 };
