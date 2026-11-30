@@ -14,7 +14,8 @@ import {
   Receipt,
   Target,
   Sparkles,
-  ChevronDown
+  ChevronDown,
+  PiggyBank
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -30,6 +31,14 @@ export const Header: React.FC<HeaderProps> = ({ data, setData, activeTab, setAct
   const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
   const dualDate = getDualDate();
   const isLight = !!theme.isLight;
+
+  // Real-time month savings
+  const now = new Date();
+  const currentMonthPrefix = dualDate.adDateStr.slice(0, 7);
+  const currentDayNum = now.getDate();
+  const monthExpenses = data.expenses.filter(e => e.dateStr.startsWith(currentMonthPrefix));
+  const monthTotalSpend = monthExpenses.reduce((sum, e) => sum + e.amount, 0);
+  const monthSavings = Math.max(0, currentDayNum * data.dailyLimitNPR - monthTotalSpend);
 
   useEffect(() => {
     const updateTime = () => {
@@ -72,12 +81,18 @@ export const Header: React.FC<HeaderProps> = ({ data, setData, activeTab, setAct
           }`}>
             <Calendar className="w-3 h-3 text-[#ff6b35]" />
             <span>{dualDate.bsFormatted.split(',')[0]}</span>
-            <span className="opacity-50">•</span>
-            <span>{dualDate.adFormatted.split(',')[0]}</span>
+          </div>
+
+          {/* Quick Month Savings Pill */}
+          <div className={`hidden md:flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono border ${
+            isLight ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+          }`}>
+            <PiggyBank className="w-3 h-3" />
+            <span>Saved: Rs. {monthSavings.toLocaleString()}</span>
           </div>
         </div>
 
-        {/* Center: Sleek Minimal Tab Navigation (Monkeytype Style) */}
+        {/* Center: Sleek Minimal Tab Navigation */}
         <nav className={`flex items-center p-1 rounded-lg border font-mono text-xs ${
           isLight ? 'bg-black/5 border-black/5' : 'bg-black/30 border-white/5'
         }`}>
