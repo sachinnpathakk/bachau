@@ -166,29 +166,49 @@ export const getInitialData = (): AppData => {
 };
 
 export const loadData = (): AppData => {
-  if (typeof window === 'undefined') return getInitialData();
+  const initial = getInitialData();
+  if (typeof window === 'undefined') return initial;
+
   try {
     let raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       raw = localStorage.getItem(LEGACY_STORAGE_KEY);
     }
     if (!raw) {
-      const initial = getInitialData();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
       return initial;
     }
+
     const parsed = JSON.parse(raw);
-    if (parsed.theme === 'serika') parsed.theme = 'monkey-serika';
-    if (parsed.theme === 'kharcha-forest') parsed.theme = 'bachau-forest';
-    if (parsed.theme === 'kharcha-paper') parsed.theme = 'bachau-paper';
-    if (!['bachau-forest', 'bachau-paper', 'kharcha-forest', 'kharcha-paper', 'monkey-cream', 'monkey-serika', 'carbon', 'dracula'].includes(parsed.theme)) {
-      parsed.theme = 'bachau-forest';
+
+    // Safely merge with initial so no field is ever undefined or crashes React
+    let theme = parsed.theme;
+    if (theme === 'serika') theme = 'monkey-serika';
+    if (theme === 'kharcha-forest') theme = 'bachau-forest';
+    if (theme === 'kharcha-paper') theme = 'bachau-paper';
+    if (!['bachau-forest', 'bachau-paper', 'kharcha-forest', 'kharcha-paper', 'monkey-cream', 'monkey-serika', 'carbon', 'dracula'].includes(theme)) {
+      theme = 'bachau-forest';
     }
-    parsed.monthlySavingsGoalNPR = parsed.monthlySavingsGoalNPR || 45000;
-    return parsed;
+
+    const merged: AppData = {
+      dailyLimitNPR: typeof parsed.dailyLimitNPR === 'number' ? parsed.dailyLimitNPR : initial.dailyLimitNPR,
+      monthlySavingsGoalNPR: typeof parsed.monthlySavingsGoalNPR === 'number' ? parsed.monthlySavingsGoalNPR : 45000,
+      expenses: Array.isArray(parsed.expenses) ? parsed.expenses : initial.expenses,
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : initial.tasks,
+      milestones: Array.isArray(parsed.milestones) ? parsed.milestones : initial.milestones,
+      ideas: Array.isArray(parsed.ideas) ? parsed.ideas : initial.ideas,
+      blocklist: Array.isArray(parsed.blocklist) ? parsed.blocklist : initial.blocklist,
+      proudMoments: Array.isArray(parsed.proudMoments) ? parsed.proudMoments : initial.proudMoments,
+      timeBlocks: Array.isArray(parsed.timeBlocks) ? parsed.timeBlocks : initial.timeBlocks,
+      scratchpad: typeof parsed.scratchpad === 'string' ? parsed.scratchpad : initial.scratchpad,
+      theme: theme || 'bachau-forest',
+      soundEnabled: parsed.soundEnabled ?? true
+    };
+
+    return merged;
   } catch (err) {
-    console.error('Failed to load storage data:', err);
-    return getInitialData();
+    console.error('Failed to load storage data, using defaults:', err);
+    return initial;
   }
 };
 
