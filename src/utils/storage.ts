@@ -172,7 +172,12 @@ export const loadData = (): AppData => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
       return initial;
     }
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (parsed.theme === 'serika') parsed.theme = 'monkey-serika';
+    if (!['kharcha-forest', 'kharcha-paper', 'monkey-cream', 'monkey-serika', 'carbon', 'dracula'].includes(parsed.theme)) {
+      parsed.theme = 'kharcha-forest';
+    }
+    return parsed;
   } catch (err) {
     console.error('Failed to load storage data:', err);
     return getInitialData();

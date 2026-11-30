@@ -90,3 +90,12 @@ export const THEMES: Record<ThemeType, ThemeConfig> = {
     secondaryText: 'text-[#6272a4]'
   }
 };
+
+// Aliases and safe fallback to prevent any undefined crashes
+(THEMES as unknown as Record<string, ThemeConfig>)['serika'] = THEMES['monkey-serika'];
+
+export const getSafeTheme = (themeId?: string): ThemeConfig => {
+  if (!themeId) return THEMES['kharcha-forest'];
+  if (themeId === 'serika') return THEMES['monkey-serika'];
+  return (THEMES as unknown as Record<string, ThemeConfig>)[themeId] || THEMES['kharcha-forest'];
+};

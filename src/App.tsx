@@ -23,14 +23,13 @@ export function App() {
   const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
   const isLight = !!theme.isLight;
 
-  // Real-time automatic persistence
   useEffect(() => {
     saveData(data);
   }, [data]);
 
   return (
     <div className={`min-h-screen ${theme.bgClass} ${theme.primaryText} font-sans transition-colors duration-200 selection:bg-[#ff6b35]/25 pb-16`}>
-      {/* 1. Top Navigation & Dual Date Engine */}
+      {/* Sleek, Single-Line Header Navbar */}
       <Header 
         data={data} 
         setData={setData} 
@@ -38,83 +37,67 @@ export function App() {
         setActiveTab={setActiveTab} 
       />
 
-      {/* Main Workspace Container */}
-      <main className="max-w-7xl mx-auto px-4 lg:px-8 pt-6 space-y-6">
+      {/* Main Workspace */}
+      <main className="max-w-6xl mx-auto px-4 lg:px-6 pt-6 space-y-6">
 
-        {/* Tab 1: Primary Command Dashboard */}
+        {/* 1. Dashboard Tab: Focus on Daily Budget, Burn Rate, and 12-Month Heatmap */}
         {activeTab === 'dashboard' && (
-          <>
+          <div className="space-y-6">
             {/* Quick Expense Bar */}
             <ExpenseQuickBar data={data} setData={setData} />
 
-            {/* Daily Burn Gauge + Spending Velocity + Savings Vault */}
+            {/* Daily Burn Gauge & Velocity Cards */}
             <BudgetBurnGauge data={data} setData={setData} />
 
-            {/* Exact Monkeytype 12-Month Heatmap Calendar (Matching uploaded image) */}
+            {/* Exact Monkeytype 12-Month Activity Heatmap */}
             <ActivityCalendar data={data} />
 
-            {/* Recent Transactions & Weekly Scorecard */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                <ExpenseLedger data={data} setData={setData} />
-              </div>
-              <div className="space-y-6">
-                <WeeklyScorecard data={data} />
-                <ProudMomentsSection data={data} setData={setData} />
-              </div>
-            </div>
-          </>
+            {/* Recent Expenses List */}
+            <ExpenseLedger data={data} setData={setData} />
+          </div>
         )}
 
-        {/* Tab 2: Detailed Ledger & Analytics */}
+        {/* 2. Ledger Tab: Analytics & Complete Transaction Logs */}
         {activeTab === 'ledger' && (
-          <>
+          <div className="space-y-6">
             <ExpenseQuickBar data={data} setData={setData} />
             <ExpenseAnalytics data={data} />
             <ExpenseLedger data={data} setData={setData} />
-          </>
+          </div>
         )}
 
-        {/* Tab 3: Execution, Focus & Goals */}
+        {/* 3. Focus & Goals Tab: Study Stopwatch & Daily To-Do Checklist */}
         {activeTab === 'focus' && (
-          <>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TaskChecklist data={data} setData={setData} />
               <FocusTimeTracker data={data} setData={setData} />
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <MilestonesSection data={data} setData={setData} />
               <BlocklistSection data={data} setData={setData} />
             </div>
-          </>
+          </div>
         )}
 
-        {/* Tab 4: The Genius Vault & Reflections */}
+        {/* 4. Vault Tab: Genius Ideas & Reflections */}
         {activeTab === 'vault' && (
-          <>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <GeniusVault data={data} setData={setData} />
               <ProudMomentsSection data={data} setData={setData} />
             </div>
+            <WeeklyScorecard data={data} />
             <Scratchpad data={data} setData={setData} />
-          </>
+          </div>
         )}
 
       </main>
 
-      {/* Footer */}
-      <footer className={`max-w-7xl mx-auto px-4 lg:px-8 mt-12 pt-6 border-t ${isLight ? 'border-neutral-200' : 'border-white/5'} flex flex-col sm:flex-row items-center justify-between text-xs font-mono ${theme.secondaryText} gap-2`}>
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#ff6b35]" />
-          <span>Kharcha Pani eBU</span> — Built with official Kharchapani & Monkeytype aesthetics.
-        </div>
-        <div className="flex items-center gap-3 text-[11px]">
-          <span>Nepal Standard Time (BS/AD)</span>
-          <span>•</span>
-          <span>Rs. 1,000 Cap Meter</span>
-          <span>•</span>
-          <span>100% Local-First Data Sovereignty</span>
-        </div>
+      {/* Subtle Footer */}
+      <footer className={`max-w-6xl mx-auto px-4 lg:px-6 mt-12 pt-4 border-t ${isLight ? 'border-neutral-200' : 'border-white/5'} flex items-center justify-between text-xs font-mono ${theme.secondaryText}`}>
+        <span>kharchapani • eBU</span>
+        <span>Rs. 1,000 Cap • Dual BS/AD • Local-First</span>
       </footer>
     </div>
   );
