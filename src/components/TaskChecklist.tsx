@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AppData, TaskItem } from '../types';
-import { THEMES } from '../utils/themes';
+import { THEMES, getSafeTheme } from '../utils/themes';
 import { sounds } from '../utils/audio';
 import { CheckSquare, Plus, Trash2, CheckCircle2, Circle } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -13,7 +13,8 @@ interface TaskChecklistProps {
 export const TaskChecklist: React.FC<TaskChecklistProps> = ({ data, setData }) => {
   const [newText, setNewText] = useState('');
   const [priority, setPriority] = useState<TaskItem['priority']>('p1');
-  const theme = THEMES[data.theme];
+  const theme = getSafeTheme(data.theme);
+  const isLight = !!theme.isLight;
 
   const handleToggle = (id: string) => {
     setData(prev => {
@@ -83,22 +84,31 @@ export const TaskChecklist: React.FC<TaskChecklistProps> = ({ data, setData }) =
   const completionRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   const priorityLabels: Record<string, { label: string; class: string }> = {
-    'p1': { label: 'P1 Urgent', class: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
-    'p2': { label: 'P2 Medium', class: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
-    'p3': { label: 'P3 Backlog', class: 'bg-blue-500/20 text-blue-300 border-blue-500/30' }
+    'p1': { 
+      label: 'P1 Urgent', 
+      class: isLight ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-rose-500/20 text-rose-300 border-rose-500/30' 
+    },
+    'p2': { 
+      label: 'P2 Medium', 
+      class: isLight ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-amber-500/20 text-amber-300 border-amber-500/30' 
+    },
+    'p3': { 
+      label: 'P3 Backlog', 
+      class: isLight ? 'bg-blue-100 text-blue-800 border-blue-300' : 'bg-blue-500/20 text-blue-300 border-blue-500/30' 
+    }
   };
 
   return (
     <div className={`rounded-2xl ${theme.cardBgClass} border ${theme.borderClass} p-5 shadow-lg flex flex-col justify-between`}>
       <div>
-        <div className="flex items-center justify-between pb-3 border-b border-white/5 mb-3">
+        <div className={`flex items-center justify-between pb-3 border-b ${isLight ? 'border-neutral-200' : 'border-white/5'} mb-3`}>
           <div className="flex items-center gap-2">
             <CheckSquare className={`w-4 h-4 ${theme.accentText}`} />
-            <h2 className="text-sm font-mono font-bold text-white uppercase tracking-wider">
+            <h2 className={`text-sm font-mono font-bold ${theme.primaryText} uppercase tracking-wider`}>
               Daily Focused To-Do
             </h2>
           </div>
-          <span className="text-xs font-mono text-neutral-400">
+          <span className={`text-xs font-mono ${theme.secondaryText}`}>
             {completedCount}/{totalCount} completed ({completionRate}%)
           </span>
         </div>
@@ -110,12 +120,12 @@ export const TaskChecklist: React.FC<TaskChecklistProps> = ({ data, setData }) =
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
             placeholder="Add essential task..."
-            className="flex-1 bg-black/30 border border-white/10 rounded-lg px-3 py-2 font-mono text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-amber-400"
+            className={`flex-1 ${isLight ? 'bg-neutral-100 text-neutral-900 border-neutral-300 placeholder-neutral-400' : 'bg-black/30 text-white border-white/10 placeholder-neutral-500'} border rounded-lg px-3 py-2 font-mono text-xs focus:outline-none focus:border-emerald-500`}
           />
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as TaskItem['priority'])}
-            className="bg-black/30 border border-white/10 rounded-lg px-2 py-2 font-mono text-xs text-neutral-300 focus:outline-none"
+            className={`${isLight ? 'bg-neutral-100 text-neutral-900 border-neutral-300' : 'bg-black/30 text-neutral-300 border-white/10'} border rounded-lg px-2 py-2 font-mono text-xs focus:outline-none cursor-pointer`}
           >
             <option value="p1">P1</option>
             <option value="p2">P2</option>
@@ -137,24 +147,26 @@ export const TaskChecklist: React.FC<TaskChecklistProps> = ({ data, setData }) =
               onClick={() => handleToggle(task.id)}
               className={`flex items-center justify-between p-2.5 rounded-xl border transition-all cursor-pointer group ${
                 task.completed
-                  ? 'bg-black/10 border-white/5 opacity-60'
-                  : 'bg-black/30 border-white/10 hover:border-amber-400/40'
+                  ? (isLight ? 'bg-neutral-100/60 border-neutral-200 opacity-60' : 'bg-black/10 border-white/5 opacity-60')
+                  : (isLight ? 'bg-neutral-50 border-neutral-200 hover:border-emerald-500/60 shadow-xs' : 'bg-black/30 border-white/10 hover:border-amber-400/40')
               }`}
             >
               <div className="flex items-center gap-2.5 flex-1 min-w-0 mr-2">
                 <button
                   type="button"
-                  className="flex-shrink-0 text-neutral-400 group-hover:text-amber-400 transition-colors"
+                  className="flex-shrink-0 text-neutral-400 group-hover:text-emerald-500 transition-colors"
                 >
                   {task.completed ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                   ) : (
                     <Circle className="w-4 h-4" />
                   )}
                 </button>
                 <span
                   className={`text-xs font-mono truncate ${
-                    task.completed ? 'line-through text-neutral-500' : 'text-neutral-200'
+                    task.completed 
+                      ? 'line-through text-neutral-400' 
+                      : (isLight ? 'text-neutral-900 font-medium' : 'text-neutral-200')
                   }`}
                 >
                   {task.text}
@@ -170,7 +182,7 @@ export const TaskChecklist: React.FC<TaskChecklistProps> = ({ data, setData }) =
                     e.stopPropagation();
                     handleDelete(task.id);
                   }}
-                  className="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-400 text-neutral-500 transition-all cursor-pointer"
+                  className="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-500 text-neutral-400 transition-all cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
@@ -181,8 +193,8 @@ export const TaskChecklist: React.FC<TaskChecklistProps> = ({ data, setData }) =
       </div>
 
       {/* Progress Footer */}
-      <div className="pt-3 border-t border-white/5 mt-3">
-        <div className="w-full bg-black/40 h-1.5 rounded-full overflow-hidden">
+      <div className={`pt-3 border-t ${isLight ? 'border-neutral-200' : 'border-white/5'} mt-3`}>
+        <div className={`w-full ${isLight ? 'bg-neutral-200' : 'bg-black/40'} h-1.5 rounded-full overflow-hidden`}>
           <div
             className={`h-full rounded-full transition-all duration-300 ${theme.accentBg}`}
             style={{ width: `${completionRate}%` }}

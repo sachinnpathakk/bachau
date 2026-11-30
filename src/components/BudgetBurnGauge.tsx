@@ -263,8 +263,8 @@ export const BudgetBurnGauge: React.FC<BudgetBurnGaugeProps> = ({ data, setData 
 
           {/* Inline Goal Editor */}
           {isEditingGoal ? (
-            <form onSubmit={handleSaveGoal} className="my-2 p-2 rounded-xl bg-black/40 border border-emerald-500/40 flex items-center gap-2 animate-in fade-in">
-              <span className="font-mono text-xs text-neutral-400 font-bold pl-1">Rs.</span>
+            <form onSubmit={handleSaveGoal} className={`my-2 p-2 rounded-xl ${isLight ? 'bg-neutral-100 border-emerald-500/50' : 'bg-black/40 border-emerald-500/40'} border flex items-center gap-2 animate-in fade-in`}>
+              <span className={`font-mono text-xs ${theme.secondaryText} font-bold pl-1`}>Rs.</span>
               <input
                 type="number"
                 value={goalInput}
@@ -273,7 +273,7 @@ export const BudgetBurnGauge: React.FC<BudgetBurnGaugeProps> = ({ data, setData 
                 min="1000"
                 step="1000"
                 autoFocus
-                className="w-full bg-transparent font-mono text-sm text-emerald-400 font-bold focus:outline-none"
+                className={`w-full bg-transparent font-mono text-sm ${isLight ? 'text-emerald-700' : 'text-emerald-400'} font-bold focus:outline-none`}
               />
               <button
                 type="submit"

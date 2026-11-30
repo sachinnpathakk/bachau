@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AppData, GeniusIdea } from '../types';
-import { THEMES } from '../utils/themes';
+import { THEMES, getSafeTheme } from '../utils/themes';
 import { sounds } from '../utils/audio';
 import { Lightbulb, Plus, Trash2, Tag } from 'lucide-react';
 
@@ -15,7 +15,8 @@ export const GeniusVault: React.FC<GeniusVaultProps> = ({ data, setData }) => {
   const [tagInput, setTagInput] = useState('');
   const [period, setPeriod] = useState<'week' | 'month'>('week');
   const [isAdding, setIsAdding] = useState(false);
-  const theme = THEMES[data.theme];
+  const theme = getSafeTheme(data.theme);
+  const isLight = !!theme.isLight;
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,10 +59,10 @@ export const GeniusVault: React.FC<GeniusVaultProps> = ({ data, setData }) => {
 
   return (
     <div className={`rounded-2xl ${theme.cardBgClass} border ${theme.borderClass} p-5 shadow-lg`}>
-      <div className="flex items-center justify-between pb-3 border-b border-white/5 mb-4">
+      <div className={`flex items-center justify-between pb-3 border-b ${isLight ? 'border-neutral-200' : 'border-white/5'} mb-4`}>
         <div className="flex items-center gap-2">
           <Lightbulb className={`w-4 h-4 ${theme.accentText}`} />
-          <h2 className="text-sm font-mono font-bold text-white uppercase tracking-wider">
+          <h2 className={`text-sm font-mono font-bold ${theme.primaryText} uppercase tracking-wider`}>
             The Genius Vault (Ideas of the Week/Month)
           </h2>
         </div>
@@ -79,20 +80,20 @@ export const GeniusVault: React.FC<GeniusVaultProps> = ({ data, setData }) => {
 
       {/* Add Form */}
       {isAdding && (
-        <form onSubmit={handleAdd} className="bg-black/30 p-3.5 rounded-xl border border-white/10 mb-4 space-y-2.5">
+        <form onSubmit={handleAdd} className={`${isLight ? 'bg-neutral-100 border-neutral-300' : 'bg-black/30 border-white/10'} p-3.5 rounded-xl border mb-4 space-y-2.5`}>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Idea headline (e.g. Minimalist Keyboard Audio Extension)..."
-            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-amber-400"
+            className={`w-full ${isLight ? 'bg-white text-neutral-900 border-neutral-300 placeholder-neutral-400' : 'bg-black/40 text-white border-white/10 placeholder-neutral-500'} border rounded-lg px-3 py-2 font-mono text-xs focus:outline-none focus:border-emerald-500`}
           />
           <textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder="Key concept, angle, execution blueprint..."
             rows={2}
-            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 font-mono text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-amber-400"
+            className={`w-full ${isLight ? 'bg-white text-neutral-900 border-neutral-300 placeholder-neutral-400' : 'bg-black/40 text-white border-white/10 placeholder-neutral-500'} border rounded-lg px-3 py-2 font-mono text-xs focus:outline-none focus:border-emerald-500`}
           />
           <div className="flex gap-2">
             <input
@@ -100,12 +101,12 @@ export const GeniusVault: React.FC<GeniusVaultProps> = ({ data, setData }) => {
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               placeholder="Tags (comma separated, e.g. Frontend, SaaS)"
-              className="flex-1 bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 font-mono text-xs text-white placeholder-neutral-500 focus:outline-none"
+              className={`flex-1 ${isLight ? 'bg-white text-neutral-900 border-neutral-300 placeholder-neutral-400' : 'bg-black/40 text-white border-white/10 placeholder-neutral-500'} border rounded-lg px-3 py-1.5 font-mono text-xs focus:outline-none`}
             />
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value as 'week' | 'month')}
-              className="bg-black/40 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono text-xs text-neutral-300 focus:outline-none"
+              className={`${isLight ? 'bg-white text-neutral-900 border-neutral-300' : 'bg-black/40 text-neutral-300 border-white/10'} border rounded-lg px-2.5 py-1.5 font-mono text-xs focus:outline-none cursor-pointer`}
             >
               <option value="week">Idea for Week</option>
               <option value="month">Idea for Month</option>
@@ -123,43 +124,43 @@ export const GeniusVault: React.FC<GeniusVaultProps> = ({ data, setData }) => {
       {/* Ideas Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
         {data.ideas.length === 0 ? (
-          <p className="col-span-2 text-center py-8 text-neutral-500 font-mono text-xs">
+          <p className={`col-span-2 text-center py-8 ${theme.secondaryText} font-mono text-xs`}>
             No genius ideas captured yet. Hit "+ New Idea" to store your breakthrough thoughts!
           </p>
         ) : (
           data.ideas.map((idea) => (
             <div
               key={idea.id}
-              className="bg-black/25 border border-white/10 rounded-xl p-3.5 flex flex-col justify-between hover:border-amber-400/30 transition-all group"
+              className={`${isLight ? 'bg-neutral-50 border-neutral-200 hover:border-emerald-500/60 shadow-xs' : 'bg-black/25 border-white/10 hover:border-amber-400/30'} border rounded-xl p-3.5 flex flex-col justify-between transition-all group`}
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-1.5">
-                  <h3 className="font-mono text-xs font-bold text-white group-hover:text-amber-300 transition-colors">
+                  <h3 className={`font-mono text-xs font-bold ${isLight ? 'text-neutral-900 group-hover:text-emerald-600' : 'text-white group-hover:text-amber-300'} transition-colors`}>
                     {idea.title}
                   </h3>
                   <button
                     onClick={() => handleDelete(idea.id)}
-                    className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-0.5 transition-all cursor-pointer"
+                    className="opacity-0 group-hover:opacity-100 text-neutral-400 hover:text-rose-500 p-0.5 transition-all cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
                 {idea.body && (
-                  <p className="font-mono text-[11px] text-neutral-400 leading-relaxed line-clamp-3">
+                  <p className={`font-mono text-[11px] ${theme.secondaryText} leading-relaxed line-clamp-3`}>
                     {idea.body}
                   </p>
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-white/5">
+              <div className={`flex items-center justify-between gap-2 mt-3 pt-2 border-t ${isLight ? 'border-neutral-200' : 'border-white/5'}`}>
                 <div className="flex items-center gap-1 flex-wrap">
                   {idea.tags.map((t, idx) => (
-                    <span key={idx} className="text-[9px] font-mono bg-white/5 text-neutral-300 px-1.5 py-0.5 rounded border border-white/5">
+                    <span key={idx} className={`text-[9px] font-mono ${isLight ? 'bg-neutral-200/80 text-neutral-800 border-neutral-300' : 'bg-white/5 text-neutral-300 border-white/5'} px-1.5 py-0.5 rounded border`}>
                       #{t}
                     </span>
                   ))}
                 </div>
-                <span className="text-[9px] font-mono text-amber-400/80 uppercase">
+                <span className={`text-[9px] font-mono ${isLight ? 'text-emerald-700 font-bold' : 'text-amber-400/80'} uppercase`}>
                   {idea.period}
                 </span>
               </div>
