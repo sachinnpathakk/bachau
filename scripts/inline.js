@@ -19,12 +19,18 @@ if (cssFile && jsFile) {
   // Escape any literal '</script' inside JS strings to prevent breaking the script tag
   js = js.replace(/<\/script/gi, '<\\/script');
 
-  // Use function replacers to prevent $& and $1 from being interpreted by String.prototype.replace!
-  const standalone = html
-    .replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`)
-    .replace(/<script type="module"[^>]*><\/script>/, () => `<script>${js}</script>`);
+  // 1. Remove the file:// redirect script so bachau.html does not loop
+  let cleanHtml = html.replace(/<script>[\s\S]*?window\.location\.replace[\s\S]*?<\/script>/, '');
 
-  fs.writeFileSync(path.join(rootPath, 'open-app.html'), standalone);
-  fs.writeFileSync(path.join(rootPath, 'bachau-standalone.html'), standalone);
-  console.log('✓ Successfully created 100% valid open-app.html!');
+  // 2. Remove the module script tag from head
+  cleanHtml = cleanHtml.replace(/<script type="module"[^>]*><\/script>/, '');
+
+  // 3. Inline the CSS into head
+  cleanHtml = cleanHtml.replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`);
+
+  // 4. Place the bundled JS right before </body> so #root element is guaranteed to exist
+  cleanHtml = cleanHtml.replace('</body>', () => `<script>${js}</script>\n  </body>`);
+
+  fs.writeFileSync(path.join(rootPath, 'bachau.html'), cleanHtml);
+  console.log('✓ Successfully created 100% standalone bachau.html!');
 }
