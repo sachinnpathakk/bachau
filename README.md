@@ -50,7 +50,7 @@ Every keystroke has physical weight. Synthesized using the native Web Audio API 
 
 ---
 
-## 🎨 12 Curated Themes (Zero AI Slop)
+## 🎨 12 Curated Themes
 
 Toggle through 12 hand-crafted colorways inspired by mechanical keyboards and editorial print:
 
