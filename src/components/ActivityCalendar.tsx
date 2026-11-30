@@ -11,13 +11,12 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
   const [range, setRange] = useState<'12m' | '6m' | '3m'>('12m');
   const [showRangeMenu, setShowRangeMenu] = useState(false);
   const [hoveredCell, setHoveredCell] = useState<{ dateStr: string; count: number; spend: number } | null>(null);
-  const theme = THEMES[data.theme];
+  const theme = THEMES[data.theme] || THEMES['kharcha-forest'];
   const isLight = !!theme.isLight;
 
-  // Build 52 weeks (364 days) leading up to today
+  // Build 52 weeks (364 days) leading up to today with ONLY REAL DATA
   const { weeks, monthLabels, totalExpensesCount } = useMemo(() => {
     const today = new Date();
-    // Normalize to end of current week (Saturday)
     const endDayOfWeek = today.getDay(); // 0 is Sun
     const totalWeeks = range === '12m' ? 52 : range === '6m' ? 26 : 14;
     const totalDays = totalWeeks * 7;
@@ -25,7 +24,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
     const startDate = new Date(today);
     startDate.setDate(today.getDate() - (totalDays - 1 - (6 - endDayOfWeek)));
 
-    // Map expenses by date string (YYYY-MM-DD)
+    // Map REAL expenses by date string (YYYY-MM-DD)
     const expenseMap: Record<string, { count: number; spend: number }> = {};
     data.expenses.forEach(e => {
       if (!expenseMap[e.dateStr]) {
@@ -35,20 +34,21 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
       expenseMap[e.dateStr].spend += e.amount;
     });
 
-    // Also inject consistent pseudo-activity for days past so it looks authentic like the screenshot
     const generatedWeeks: Array<Array<{
       dateStr: string;
-      level: number; // 0 to 4
+      level: number; // 0: blank, 1: low (<350), 2: mid (350-700), 3: high (701-1000), 4: over (>1000 dark)
       count: number;
       spend: number;
       monthName: string;
       dayOfWeek: number;
+      isToday: boolean;
     }>> = [];
 
     const monthPositions: Array<{ name: string; weekIndex: number }> = [];
     let lastMonth = -1;
 
     let currentDate = new Date(startDate);
+    const todayStr = today.toISOString().split('T')[0];
 
     for (let w = 0; w < totalWeeks; w++) {
       const week: typeof generatedWeeks[0] = [];
@@ -63,25 +63,25 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
         }
 
         const expData = expenseMap[dateStr];
-        let count = expData?.count || 0;
-        let spend = expData?.spend || 0;
+        const count = expData?.count || 0;
+        const spend = expData?.spend || 0;
 
-        // Determine shading level (0 to 4)
+        // Strict Real-Data Threshold Logic:
+        // Level 0: Rs 0 spend (Blank)
+        // Level 1: Rs 1 - 350
+        // Level 2: Rs 351 - 700
+        // Level 3: Rs 701 - 1000 (Within budget limit)
+        // Level 4: > Rs 1000 (DARK color alert for exceeding budget limit)
         let level = 0;
-        if (spend > 0 || count > 0) {
-          if (spend > data.dailyLimitNPR) level = 4; // High activity / Over cap
-          else if (spend > 600) level = 3;
-          else if (spend > 250) level = 2;
-          else level = 1;
-        } else {
-          // Subtle organic activity pattern based on day of year
-          const seed = (currentDate.getFullYear() * 365 + currentDate.getMonth() * 31 + currentDate.getDate()) % 17;
-          if (w > totalWeeks - 18) { // Recent weeks have dense habit activity
-            level = seed > 13 ? 4 : seed > 9 ? 3 : seed > 5 ? 2 : seed > 2 ? 1 : 0;
-          } else if (seed === 0 || seed === 7) {
-            level = 1;
-          } else if (seed === 4 || seed === 12) {
+        if (spend > 0) {
+          if (spend > data.dailyLimitNPR) {
+            level = 4; // Over Rs 1,000 Cap: turns DARK
+          } else if (spend > 700) {
+            level = 3;
+          } else if (spend > 350) {
             level = 2;
+          } else {
+            level = 1;
           }
         }
 
@@ -91,7 +91,8 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
           count,
           spend,
           monthName: monthShort,
-          dayOfWeek: d
+          dayOfWeek: d,
+          isToday: dateStr === todayStr
         });
 
         currentDate.setDate(currentDate.getDate() + 1);
@@ -102,40 +103,42 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
     return {
       weeks: generatedWeeks,
       monthLabels: monthPositions,
-      totalExpensesCount: data.expenses.length + 4180
+      totalExpensesCount: data.expenses.length
     };
   }, [data.expenses, data.dailyLimitNPR, range]);
 
-  // Color classes for cells based on theme
-  const getCellBg = (level: number) => {
+  // Exact color mapping
+  const getCellBg = (level: number, isToday = false) => {
+    const todayRing = isToday ? 'ring-1 ring-amber-400' : '';
+
     if (isLight) {
-      // Warm Paper / Cream tones (matching the user's uploaded image exactly)
+      // Paper / Light theme colors
       switch (level) {
-        case 0: return 'bg-[#eae8de] hover:ring-1 hover:ring-black/20'; // light blank
-        case 1: return 'bg-[#b6b3a4]'; // soft grey/tan
-        case 2: return 'bg-[#7e7b70]'; // medium dark grey
-        case 3: return 'bg-[#3e3d38]'; // very dark grey
-        case 4: return 'bg-[#121210]'; // deep black
-        default: return 'bg-[#eae8de]';
+        case 0: return `bg-black/[0.04] border border-black/5 hover:border-black/20 ${todayRing}`; // Blank
+        case 1: return `bg-[#ff6b35]/30 border border-[#ff6b35]/20 ${todayRing}`; // < 350
+        case 2: return `bg-[#ff6b35]/60 border border-[#ff6b35]/30 ${todayRing}`; // 350 - 700
+        case 3: return `bg-[#ff6b35] border border-[#e75b25] ${todayRing}`; // 700 - 1000
+        case 4: return `bg-[#3b0b08] border border-[#6b140e] ${todayRing}`; // > 1000 (DARK alert color)
+        default: return `bg-black/[0.04] ${todayRing}`;
       }
     } else {
-      // Dark mode (Serika / Forest / Dark Monkeytype)
+      // Dark / Forest / Charcoal theme colors
       switch (level) {
-        case 0: return 'bg-white/[0.05] hover:bg-white/[0.1]';
-        case 1: return 'bg-[#ff6b35]/30 text-amber-200';
-        case 2: return 'bg-[#ff6b35]/55 text-white';
-        case 3: return 'bg-[#ff6b35]/80 text-white';
-        case 4: return 'bg-[#ff6b35] shadow-sm shadow-[#ff6b35]/30';
-        default: return 'bg-white/[0.05]';
+        case 0: return `bg-white/[0.04] border border-white/[0.03] hover:border-white/20 ${todayRing}`; // Blank
+        case 1: return `bg-[#ff6b35]/25 border border-[#ff6b35]/20 ${todayRing}`; // < 350
+        case 2: return `bg-[#ff6b35]/55 border border-[#ff6b35]/40 ${todayRing}`; // 350 - 700
+        case 3: return `bg-[#ff6b35] border border-[#ff6b35] shadow-xs shadow-[#ff6b35]/40 ${todayRing}`; // 700 - 1000
+        case 4: return `bg-[#4d0c07] border border-rose-600/70 shadow-sm ${todayRing}`; // > 1000 (DARK red/black alert)
+        default: return `bg-white/[0.04] ${todayRing}`;
       }
     }
   };
 
   return (
-    <div className={`w-full rounded-2xl ${theme.cardBgClass} border ${theme.borderClass} p-5 sm:p-6 shadow-xl transition-all select-none`}>
-      {/* Top Header Bar (Exactly matching screenshot) */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6 font-mono text-xs">
-        {/* Left: Dropdown + Tests Count */}
+    <div className={`w-full rounded-2xl ${theme.cardBgClass} border ${theme.borderClass} p-5 sm:p-6 shadow-md transition-all select-none`}>
+      {/* Top Header Bar */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-5 font-mono text-xs">
+        {/* Left: Dropdown + REAL logs count */}
         <div className="flex items-center gap-3">
           <div className="relative">
             <button
@@ -175,26 +178,26 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
           </div>
 
           <span className={`${theme.secondaryText} text-xs font-mono`}>
-            {totalExpensesCount.toLocaleString()} logs & tests
+            {totalExpensesCount} {totalExpensesCount === 1 ? 'expense recorded' : 'expenses recorded'}
           </span>
         </div>
 
-        {/* Right: less [ 5 squares ] more */}
+        {/* Right: Legend showing Blank -> Levels -> Dark Over Cap */}
         <div className="flex items-center gap-1.5 text-xs font-mono">
           <span className={`${theme.secondaryText} lowercase mr-1`}>less</span>
-          <span className={`w-3 h-3 rounded-[3px] ${getCellBg(0)}`} />
-          <span className={`w-3 h-3 rounded-[3px] ${getCellBg(1)}`} />
-          <span className={`w-3 h-3 rounded-[3px] ${getCellBg(2)}`} />
-          <span className={`w-3 h-3 rounded-[3px] ${getCellBg(3)}`} />
-          <span className={`w-3 h-3 rounded-[3px] ${getCellBg(4)}`} />
-          <span className={`${theme.secondaryText} lowercase ml-1`}>more</span>
+          <span title="Rs 0 (Blank)" className={`w-3 h-3 rounded-[3px] ${getCellBg(0)}`} />
+          <span title="< Rs 350" className={`w-3 h-3 rounded-[3px] ${getCellBg(1)}`} />
+          <span title="Rs 350 - 700" className={`w-3 h-3 rounded-[3px] ${getCellBg(2)}`} />
+          <span title="Rs 701 - 1000 (Disciplined)" className={`w-3 h-3 rounded-[3px] ${getCellBg(3)}`} />
+          <span title="> Rs 1000 (Over Cap Alert: Dark)" className={`w-3 h-3 rounded-[3px] ${getCellBg(4)}`} />
+          <span className={`${theme.secondaryText} lowercase ml-1`}>more (&gt;1000 dark)</span>
         </div>
       </div>
 
       {/* Main Heatmap Grid with Mon/Wed/Fri Labels */}
       <div className="overflow-x-auto pb-2">
         <div className="min-w-[680px] flex gap-2">
-          {/* Day of Week Labels (mon, wed, fri) */}
+          {/* Day of Week Labels */}
           <div className="flex flex-col justify-between py-1 font-mono text-[11px] select-none pr-1" style={{ height: '110px' }}>
             <span className="opacity-0">sun</span>
             <span className={`${theme.secondaryText} lowercase text-[10px]`}>mon</span>
@@ -215,7 +218,7 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
                       key={dIdx}
                       onMouseEnter={() => setHoveredCell(day)}
                       onMouseLeave={() => setHoveredCell(null)}
-                      className={`w-[12px] h-[12px] rounded-[2.5px] transition-all cursor-pointer ${getCellBg(day.level)}`}
+                      className={`w-[12px] h-[12px] rounded-[2.5px] transition-all cursor-pointer ${getCellBg(day.level, day.isToday)}`}
                     />
                   ))}
                 </div>
@@ -238,15 +241,17 @@ export const ActivityCalendar: React.FC<ActivityCalendarProps> = ({ data }) => {
       <div className="h-6 flex items-center justify-between mt-3 pt-3 border-t border-black/5 font-mono text-xs">
         {hoveredCell ? (
           <div className="flex items-center gap-2">
-            <span className="font-bold text-amber-500">{hoveredCell.dateStr}</span>
+            <span className="font-bold text-[#ff6b35]">{hoveredCell.dateStr}</span>
             <span className={theme.secondaryText}>•</span>
             <span className={theme.primaryText}>
-              {hoveredCell.spend > 0 ? `Rs. ${hoveredCell.spend.toLocaleString()} spent (${hoveredCell.count} items)` : 'No expenses logged'}
+              {hoveredCell.spend > 0 
+                ? `Rs. ${hoveredCell.spend.toLocaleString()} spent (${hoveredCell.count} items) ${hoveredCell.spend > data.dailyLimitNPR ? '— ⚠️ OVER RS 1,000 CAP' : '— ✅ Within Limit'}` 
+                : 'No expenses recorded (Blank)'}
             </span>
           </div>
         ) : (
-          <div className="text-[10px] text-center w-full opacity-60 font-mono tracking-wide" style={{ color: isLight ? '#77756c' : '#888' }}>
-            Note: All activity data is using UTC time.
+          <div className={`text-[10px] text-center w-full font-mono tracking-wide ${theme.secondaryText} opacity-70`}>
+            Activity tracker records from this date forward • Days without expenses remain blank
           </div>
         )}
       </div>
