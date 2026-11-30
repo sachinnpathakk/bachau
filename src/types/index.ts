@@ -62,6 +62,7 @@ export type ThemeType = 'kharcha-forest' | 'kharcha-paper' | 'monkey-serika' | '
 
 export interface AppData {
   dailyLimitNPR: number; // default 1000
+  monthlySavingsGoalNPR: number; // custom ultimate monthly savings goal, e.g. 45000
   expenses: ExpenseItem[];
   tasks: TaskItem[];
   milestones: Milestone[];

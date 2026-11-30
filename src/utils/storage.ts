@@ -150,6 +150,7 @@ export const getInitialData = (): AppData => {
 
   return {
     dailyLimitNPR: 1000,
+    monthlySavingsGoalNPR: 45000,
     expenses: sampleExpenses,
     tasks: sampleTasks,
     milestones: sampleMilestones,
@@ -177,6 +178,7 @@ export const loadData = (): AppData => {
     if (!['kharcha-forest', 'kharcha-paper', 'monkey-cream', 'monkey-serika', 'carbon', 'dracula'].includes(parsed.theme)) {
       parsed.theme = 'kharcha-forest';
     }
+    parsed.monthlySavingsGoalNPR = parsed.monthlySavingsGoalNPR || 45000;
     return parsed;
   } catch (err) {
     console.error('Failed to load storage data:', err);
